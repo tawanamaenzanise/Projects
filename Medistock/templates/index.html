@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% block title %}Dashboard - MediStock AI{% endblock %}
+
+{% block content %}
+<h2>Dashboard</h2>
+
+<p>Welcome to <strong>MediStock AI</strong>, a smart healthcare inventory management system with predictive analytics.</p>
+
+
+
+<h2>Dashboard Overview</h2>
+
+<div class="row text-center mb-4">
+
+    <div class="col-md-4">
+        <div class="card shadow p-3 bg-danger text-white">
+            <h5>Expired Items</h5>
+            <h2>{{ expired_count }}</h2>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow p-3 bg-warning text-dark">
+            <h5>Expiring Soon</h5>
+            <h2>{{ expiring_soon_count }}</h2>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow p-3 bg-primary text-white">
+            <h5>Low Stock</h5>
+            <h2>{{ low_stock_count }}</h2>
+        </div>
+    </div>
+
+</div>
+
+<div class="card p-3 mb-4 shadow">
+    <h5>Stock Overview</h5>
+    <canvas id="stockChart" width="200"  height="120"></canvas>
+</div>
+
+<div class="card p-3 shadow">
+    <h5>AI Demand Forecast</h5>
+    <canvas id="forecastChart"></canvas>
+    <p class="mt-2 text-muted">
+        This graph shows predicted inventory demand based on historical consumption using Linear Regression.
+    </p>
+</div>
+
+
+
+<h3>Add Supplier</h3>
+
+<form action="/add_supplier_ui" method="POST">
+    <input type="text" name="supplier_name" placeholder="Supplier Name" required>
+    <input type="text" name="contact" placeholder="Contact ">
+    <input type="text" name="phone" placeholder="Phone">
+    <input type="email" name="email" placeholder="Email">
+    
+
+    <button type="submit">Add Supplier</button>
+</form>
+
+<br>
+
+<a href="/view_suppliers">
+    <button>View All Suppliers</button>
+</a>
+{% endblock %}
+
+{% block scripts %}
+<script>
+fetch('/api/chart-data')
+    .then(res => res.json())
+    .then(data => {
+
+        console.log("DATA RECEIVED:", data);
+
+        const canvas = document.getElementById('stockChart');
+
+        new Chart(canvas, {
+            type: 'bar',
+            data: {
+                labels: data.labels,
+                datasets: [{
+                    label: 'Stock Quantity',
+                    data: data.data,
+                    backgroundColor: 'blue'
+                }]
+            }
+        });
+
+    });
+</script>
+
+
+
+<script>
+window.addEventListener("load", function () {
+
+    fetch('/api/forecast')
+    .then(res => res.json())
+    .then(data => {
+
+        console.log("Forecast Data:", data);
+
+        const canvas = document.getElementById('forecastChart');
+
+        if (!canvas) {
+            console.log("Forecast canvas NOT found");
+            return;
+        }
+
+        new Chart(canvas, {
+            type: 'line',
+            data: {
+                labels: Array.from({length: data.actual.length + data.predicted.length}, (_, i) => i + 1),
+                datasets: [
+                    {
+                        label: 'Actual Usage',
+                        data: data.actual,
+                        borderColor: 'blue',
+                        fill: false
+                    },
+                    {
+                        label: 'Predicted Usage',
+                        data: [...Array(data.actual.length).fill(null), ...data.predicted],
+                        borderColor: 'red',
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true
+            }
+        });
+
+    })
+    .catch(err => console.log("Forecast error:", err));
+
+});
+</script>
+
+{% endblock %}

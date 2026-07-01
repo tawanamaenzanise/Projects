@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory - MediStock AI{% endblock %}
+
+{% block content %}
+<h2>Inventory</h2>
+
+<a href="/add_inventory">
+    <button>Add Inventory</button>
+</a>
+
+<br><br>
+
+<table>
+    <tr>
+        <th>ID</th>
+        <th>Item</th>
+        <th>Quantity</th>
+        <th>Expiry Date</th>
+    </tr>
+
+
+    {% for inv in inventory %}
+    <tr class="{% if inv.low_stock %}low-stock{% endif %} {% if inv.expired %}expired
+    {% elif inv.expiring_soon %}expiring
+    {% elif inv.low_stock %}low-stock
+    {% endif %}"></tr>
+        <td>{{ inv.inventory_id }}</td>
+        <td>{{ inv.item_name }}</td>
+        <td>
+    {{ inv.quantity }}
+    {% if inv.low_stock %}
+        ⚠️ Low Stock
+    {% endif %}
+</td>
+        <td> {{ inv.expiry_date }}
+
+    {% if inv.expired %}
+        🔴 Expired
+    {% elif inv.expiring_soon %}
+        🟠 Expiring Soon
+    {% endif %}</td>
+    </tr>
+    {% endfor %}
+</table> </table>
+{% endblock %}

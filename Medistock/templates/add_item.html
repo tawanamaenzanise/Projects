@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Add Item - MediStock AI{% endblock %}
+
+{% block content %}
+<h2>Add New Item</h2>
+
+<form action="/add_item_ui" method="POST">
+    <input type="text" name="item_name" placeholder="Item Name" required>
+    <input type="text" name="category" placeholder="Category">
+
+    <select name="supplier_id" required>
+        <option value="">Select Supplier</option>
+        {% for supplier in suppliers %}
+        <option value="{{ supplier.supplier_id }}">
+            {{ supplier.supplier_name }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <button type="submit">Add Item</button>
+</form>
+{% endblock %}

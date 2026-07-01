@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Items - MediStock AI{% endblock %}
+
+{% block content %}
+<h2>All Items</h2>
+
+<a href="/add_item">
+    <button>Add New Item</button>
+</a>
+
+<br><br>
+
+<table>
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Category</th>
+        <th>Supplier</th>
+    </tr>
+
+    {% for item in items %}
+    <tr>
+        <td>{{ item.item_id }}</td>
+        <td>{{ item.item_name }}</td>
+        <td>{{ item.category }}</td>
+        <td>{{ item.supplier_name }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

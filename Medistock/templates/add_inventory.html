@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Add Inventory - MediStock AI{% endblock %}
+
+{% block content %}
+<h2>Add Inventory</h2>
+
+<form action="/add_inventory_ui" method="POST">
+
+    <label>Select Item:</label>
+    <select name="item_id" required>
+        <option value="">Choose Item</option>
+        {% for item in items %}
+        <option value="{{ item.item_id }}">
+            {{ item.item_name }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <label>Quantity:</label>
+    <input type="number" name="quantity" required>
+
+    <label>Expiry Date:</label>
+    <input type="date" name="expiry_date">
+
+    <button type="submit">Add Inventory</button>
+</form>
+{% endblock %}
